@@ -254,13 +254,19 @@ static NSString* frameworkPathForPath(NSString *filePath) {
 
 + (NSBundle *)bundleWithIdentifier:(NSString *)identifier
 {
-    NSBundle *bundle = nil;
     @synchronized(bundlesByIdentifier)
     {
-        bundle = [bundlesByIdentifier[identifier] retain];
-        // TODO: we should be doing some searching if the bundle is nil
+        NSBundle *bundle = bundlesByIdentifier[identifier];
+        if (bundle != nil)
+            return [[bundle retain] autorelease];
     }
-    return [bundle autorelease];
+
+    CFBundleRef cfBundle = CFBundleGetBundleWithIdentifier((CFStringRef)identifier);
+
+    if (cfBundle == NULL)
+        return nil;
+
+    return [NSBundle bundleWithURL: (NSURL *)CFBundleCopyBundleURL(cfBundle)];
 }
 
 + (NSArray *)allBundles
